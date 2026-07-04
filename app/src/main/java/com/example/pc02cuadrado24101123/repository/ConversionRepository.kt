@@ -18,7 +18,8 @@ class ConversionRepository {
         return try {
             db.collection("historial_conversiones")
                 .whereEqualTo("uid", user.uid)
-                .orderBy("fecha", Query.Direction.DESCENDING)
+                // LÍNEA COMENTADA: Desactivado temporalmente para evitar el error de Índice Compuesto en Firestore
+                // .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
                 .await()
                 .toObjects(Conversion::class.java)
@@ -30,7 +31,7 @@ class ConversionRepository {
 
     suspend fun saveConversion(monto: Double, origen: String, destino: String, resultado: Double): Boolean {
         val user = auth.currentUser ?: return false
-        
+
         val data = hashMapOf(
             "uid" to user.uid,
             "email" to user.email,
