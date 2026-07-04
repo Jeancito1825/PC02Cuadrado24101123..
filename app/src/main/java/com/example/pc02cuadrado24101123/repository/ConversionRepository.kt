@@ -18,11 +18,10 @@ class ConversionRepository {
         return try {
             db.collection("historial_conversiones")
                 .whereEqualTo("uid", user.uid)
-                // LÍNEA COMENTADA: Desactivado temporalmente para evitar el error de Índice Compuesto en Firestore
-                // .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
                 .await()
                 .toObjects(Conversion::class.java)
+                .sortedByDescending { it.fecha } // Ordenamiento seguro en memoria
         } catch (e: Exception) {
             Log.e("FirestoreError", "Error al obtener historial: ${e.message}")
             emptyList()

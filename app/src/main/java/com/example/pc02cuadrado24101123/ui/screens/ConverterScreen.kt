@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.dp
 import com.example.pc02cuadrado24101123.repository.ConversionRepository
 import kotlinx.coroutines.launch
 
+import com.example.pc02cuadrado24101123.network.ExchangeRateApi
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConverterScreen(
@@ -22,18 +24,25 @@ fun ConverterScreen(
     var resultado by remember { mutableDoubleStateOf(0.0) }
     var isLoading by remember { mutableStateOf(false) }
     
-    val currencies = listOf("USD", "EUR", "PEN", "GBP", "JPY")
+    // Estado para tasas de cambio dinámicas
+    var rates by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+    var currencies by remember { mutableStateOf(listOf("USD", "PEN", "EUR")) }
+    val api = remember { ExchangeRateApi.create() }
+
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Tasas de ejemplo (Práctica Calificada)
-    val rates = mapOf(
-        "USD" to 3.75,
-        "EUR" to 4.05,
-        "PEN" to 1.0,
-        "GBP" to 4.75,
-        "JPY" to 0.025
-    )
+    // Cargar tasas al iniciar la pantalla
+    LaunchedEffect(Unit) {
+        try {
+            val response = api.getLatestRates("USD")
+            rates = response.rates
+            currencies = response.rates.keys.toList().sorted()
+        } catch (e: Exception) {
+            // Fallback en caso de error
+            rates = mapOf("USD" to 1.0, "PEN" to 3.75, "EUR" to 0.92)
+        }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -67,12 +76,13 @@ fun ConverterScreen(
             Button(
                 onClick = {
                     val amount = monto.toDoubleOrNull() ?: 0.0
-                    if (amount <= 0) return@Button
+                    if (amount <= 0 || rates.isEmpty()) return@Button
                     
                     val rateOrigen = rates[monedaOrigen] ?: 1.0
                     val rateDestino = rates[monedaDestino] ?: 1.0
                     
-                    resultado = (amount * rateOrigen) / rateDestino
+                    // Cálculo ajustado para tasas dinámicas (Base USD)
+                    resultado = (amount / rateOrigen) * rateDestino
                     
                     isLoading = true
                     scope.launch {
@@ -84,9 +94,9 @@ fun ConverterScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading && monto.isNotEmpty()
+                enabled = !isLoading && monto.isNotEmpty() && rates.isNotEmpty()
             ) {
-                Text(if (isLoading) "Procesando..." else "Convertir y Guardar")
+                Text(if (isLoading) "Cargando tasas..." else "Convertir y Guardar")
             }
 
             Spacer(modifier = Modifier.height(8.dp))

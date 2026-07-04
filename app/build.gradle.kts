@@ -55,6 +55,10 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
 
+    // Retrofit
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
+
     // REGLAS DE FIREBASE (BoM gestionado por libs.versions.toml)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
