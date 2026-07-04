@@ -11,7 +11,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConverterScreen(repository: ConversionRepository, onLogout: () -> Unit) {
+fun ConverterScreen(
+    repository: ConversionRepository,
+    onLogout: () -> Unit,
+    onNavigateToHistory: () -> Unit
+) {
     var monto by remember { mutableStateOf("") }
     var monedaOrigen by remember { mutableStateOf("USD") }
     var monedaDestino by remember { mutableStateOf("PEN") }
@@ -83,6 +87,15 @@ fun ConverterScreen(repository: ConversionRepository, onLogout: () -> Unit) {
                 enabled = !isLoading && monto.isNotEmpty()
             ) {
                 Text(if (isLoading) "Procesando..." else "Convertir y Guardar")
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedButton(
+                onClick = onNavigateToHistory,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Ver Historial")
             }
 
             if (resultado > 0) {

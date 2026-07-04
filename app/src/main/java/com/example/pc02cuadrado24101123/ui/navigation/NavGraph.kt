@@ -9,6 +9,8 @@ import com.example.pc02cuadrado24101123.ui.screens.ConverterScreen
 import com.example.pc02cuadrado24101123.ui.screens.LoginScreen
 import com.google.firebase.auth.FirebaseAuth
 
+import com.example.pc02cuadrado24101123.ui.screens.HistoryScreen
+
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
@@ -36,6 +38,17 @@ fun AppNavigation() {
                     navController.navigate("login") {
                         popUpTo("converter") { inclusive = true }
                     }
+                },
+                onNavigateToHistory = {
+                    navController.navigate("history")
+                }
+            )
+        }
+        composable("history") {
+            HistoryScreen(
+                repository = repository,
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }

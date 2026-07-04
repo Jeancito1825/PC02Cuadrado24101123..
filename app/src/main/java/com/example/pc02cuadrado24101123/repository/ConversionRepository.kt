@@ -6,9 +6,27 @@ import com.google.firebase.firestore.FieldValue
 import kotlinx.coroutines.tasks.await
 import android.util.Log
 
+import com.example.pc02cuadrado24101123.model.Conversion
+import com.google.firebase.firestore.Query
+
 class ConversionRepository {
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
+
+    suspend fun getConversionHistory(): List<Conversion> {
+        val user = auth.currentUser ?: return emptyList()
+        return try {
+            db.collection("historial_conversiones")
+                .whereEqualTo("uid", user.uid)
+                .orderBy("fecha", Query.Direction.DESCENDING)
+                .get()
+                .await()
+                .toObjects(Conversion::class.java)
+        } catch (e: Exception) {
+            Log.e("FirestoreError", "Error al obtener historial: ${e.message}")
+            emptyList()
+        }
+    }
 
     suspend fun saveConversion(monto: Double, origen: String, destino: String, resultado: Double): Boolean {
         val user = auth.currentUser ?: return false
